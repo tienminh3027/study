@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Đồng Hồ Học Tập</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 500px;
+            width: 100%;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2em;
+        }
+
+        .clock-section {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+        }
+
+        .clock {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #333;
+            font-family: 'Courier New', monospace;
+        }
+
+        .clock-label {
+            font-size: 0.9em;
+            color: #666;
+            margin-top: 5px;
+        }
+
+        .timer-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .timer-display {
+            font-size: 4em;
+            font-weight: bold;
+            color: #667eea;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .status {
+            font-size: 1.2em;
+            color: #666;
+            margin-bottom: 20px;
+            font-weight: 500;
+            white-space: pre-line;
+            line-height: 1.6;
+        }
+
+        .status.studying {
+            color: #4CAF50;
+        }
+
+        .status.break {
+            color: #FF9800;
+        }
+
+        .status.stopped {
+            color: #666;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1em;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        button:active {
+            transform: translateY(0);
+        }
+
+        .start-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .start-btn:hover {
+            background: #45a049;
+        }
+
+        .break-btn {
+            background: #FF9800;
+            color: white;
+        }
+
+        .break-btn:hover {
+            background: #e68900;
+        }
+
+        .stop-btn {
+            background: #f44336;
+            color: white;
+        }
+
+        .stop-btn:hover {
+            background: #da190b;
+        }
+
+        .reset-btn {
+            background: #2196F3;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #0b7dda;
+        }
+
+        .stats {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f7f7f7;
+            border-radius: 10px;
+        }
+
+        .stat-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .stat-item:last-child {
+            border-bottom: none;
+        }
+
+        .stat-label {
+            color: #666;
+            font-weight: 500;
+        }
+
+        .stat-value {
+            color: #667eea;
+            font-weight: bold;
+            font-family: 'Courier New', monospace;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        button:disabled:hover {
+            transform: none;
+            box-shadow: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>⏰ Đồng Hồ Học Tập</h1>
+        
+        <!-- Đồng hồ hiện tại -->
+        <div class="clock-section">
+            <div class="clock" id="currentClock">00:00:00</div>
+            <div class="clock-label">Giờ hiện tại</div>
+        </div>
+
+        <!-- Timer học tập -->
+        <div class="timer-section">
+            <div class="status stopped" id="status">Chưa bắt đầu</div>
+            <div class="timer-display" id="timerDisplay">00:00:00</div>
+            
+            <div class="buttons">
+                <button class="start-btn" id="startBtn" onclick="startStudying()">Bắt đầu</button>
+                <button class="break-btn" id="breakBtn" onclick="takeBreak()" disabled>Nghỉ giải lao</button>
+                <button class="stop-btn" id="endBtn" onclick="endSession()" disabled>Kết thúc buổi học</button>
+            </div>
+        </div>
+
+        <!-- Thống kê -->
+        <div class="stats">
+            <div class="stat-item">
+                <span class="stat-label">⏱️ Tổng giờ học (tất cả buổi):</span>
+                <span class="stat-value" id="totalStudyTime">00:00:00</span>
+            </div>
+            <div class="stat-item">
+                <span class="stat-label">📚 Tổng số buổi học:</span>
+                <span class="stat-value" id="studySessions">0</span>
+            </div>
+        </div>
+
+        <!-- Nút reset -->
+        <div style="text-align: center; margin-top: 20px;">
+            <button class="reset-btn" onclick="resetData()">🔄 Xóa dữ liệu về 0</button>
+        </div>
+    </div>
+
+    <script>
+        let timerInterval = null;
+        let currentSeconds = 0;
+        let sessionStudySeconds = 0;
+        let totalStudySeconds = 0;
+        let studySessions = 0;
+        let isStudying = false;
+        let isOnBreak = false;
+        let sessionStartTime = null;
+
+        // Load data từ localStorage
+        function loadData() {
+            const saved = localStorage.getItem('studyData');
+            if (saved) {
+                const data = JSON.parse(saved);
+                totalStudySeconds = data.totalStudySeconds || 0;
+                studySessions = data.studySessions || 0;
+            }
+        }
+
+        // Lưu data vào localStorage
+        function saveData() {
+            const data = {
+                totalStudySeconds,
+                studySessions
+            };
+            localStorage.setItem('studyData', JSON.stringify(data));
+        }
+
+        // Cập nhật đồng hồ hiện tại
+        function updateClock() {
+            const now = new Date();
+            const hours = String(now.getHours()).padStart(2, '0');
+            const minutes = String(now.getMinutes()).padStart(2, '0');
+            const seconds = String(now.getSeconds()).padStart(2, '0');
+            document.getElementById('currentClock').textContent = `${hours}:${minutes}:${seconds}`;
+        }
+
+        // Chuyển đổi giây thành định dạng HH:MM:SS
+        function formatTime(seconds) {
+            const hrs = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            return `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+        }
+
+        // Format thời gian cho hiển thị giờ:phút
+        function formatTimeHHMM(date) {
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            return `${hours}:${minutes}`;
+        }
+
+        // Cập nhật hiển thị timer
+        function updateTimerDisplay() {
+            document.getElementById('timerDisplay').textContent = formatTime(currentSeconds);
+        }
+
+        // Cập nhật thống kê
+        function updateStats() {
+            document.getElementById('totalStudyTime').textContent = formatTime(totalStudySeconds);
+            document.getElementById('studySessions').textContent = studySessions;
+        }
+
+        // Cập nhật trạng thái
+        function updateStatus(text, className) {
+            const statusEl = document.getElementById('status');
+            statusEl.textContent = text;
+            statusEl.className = 'status ' + className;
+        }
+
+        // Bắt đầu học
+        function startStudying() {
+            if (!isStudying && !isOnBreak && sessionStudySeconds === 0) {
+                studySessions++;
+                sessionStartTime = new Date();
+                saveData();
+                updateStats();
+            }
+            
+            isStudying = true;
+            isOnBreak = false;
+            
+            updateStatus('🎯 Đang học...', 'studying');
+            
+            timerInterval = setInterval(() => {
+                currentSeconds++;
+                sessionStudySeconds++;
+                totalStudySeconds++;
+                updateTimerDisplay();
+                updateStats();
+                saveData();
+            }, 1000);
+
+            // Cập nhật nút
+            document.getElementById('startBtn').disabled = true;
+            document.getElementById('breakBtn').disabled = false;
+            document.getElementById('endBtn').disabled = false;
+        }
+
+        // Nghỉ giải lao
+        function takeBreak() {
+            if (isStudying) {
+                clearInterval(timerInterval);
+                isStudying = false;
+                isOnBreak = true;
+                
+                updateStatus('☕ Đang nghỉ giải lao...', 'break');
+                
+                timerInterval = setInterval(() => {
+                    currentSeconds++;
+                    updateTimerDisplay();
+                }, 1000);
+
+                // Cập nhật nút
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('breakBtn').disabled = true;
+            }
+        }
+
+        // Kết thúc buổi học
+        function endSession() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            isStudying = false;
+            isOnBreak = false;
+            
+            // Hiển thị thời gian học
+            const endTime = new Date();
+            const timeRange = `${formatTimeHHMM(sessionStartTime)} - ${formatTimeHHMM(endTime)}`;
+            const studyDuration = formatTime(sessionStudySeconds);
+            
+            updateStatus(`✅ Đã kết thúc buổi học\n📅 Bạn đã học từ ${timeRange} (${studyDuration})`, 'stopped');
+            
+            // Reset session counters
+            currentSeconds = 0;
+            sessionStudySeconds = 0;
+            sessionStartTime = null;
+            
+            updateTimerDisplay();
+            updateStats();
+            
+            // Cập nhật nút
+            document.getElementById('startBtn').disabled = false;
+            document.getElementById('breakBtn').disabled = true;
+            document.getElementById('endBtn').disabled = true;
+            
+            saveData();
+        }
+
+        // Reset tất cả dữ liệu
+        function resetData() {
+            if (confirm('⚠️ Bạn có chắc muốn xóa tất cả dữ liệu về 0?\n\nHành động này không thể hoàn tác!')) {
+                // Dừng timer nếu đang chạy
+                if (timerInterval) {
+                    clearInterval(timerInterval);
+                    timerInterval = null;
+                }
+                
+                // Reset tất cả biến
+                currentSeconds = 0;
+                sessionStudySeconds = 0;
+                totalStudySeconds = 0;
+                studySessions = 0;
+                isStudying = false;
+                isOnBreak = false;
+                sessionStartTime = null;
+                
+                // Xóa localStorage
+                localStorage.removeItem('studyData');
+                
+                // Cập nhật giao diện
+                updateTimerDisplay();
+                updateStats();
+                updateStatus('Chưa bắt đầu', 'stopped');
+                
+                // Reset nút
+                document.getElementById('startBtn').disabled = false;
+                document.getElementById('breakBtn').disabled = true;
+                document.getElementById('endBtn').disabled = true;
+            }
+        }
+
+        // Khởi động
+        loadData();
+        setInterval(updateClock, 1000);
+        updateClock();
+        updateTimerDisplay();
+        updateStats();
+    </script>
+</body>
+</html>
